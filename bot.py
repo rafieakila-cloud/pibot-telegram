@@ -248,6 +248,7 @@ Ketik perintah atau langsung ketik kalimat untuk chat AI.
 /frog       info Frog Bisilium
 /status     status perangkat
 /token <token PIBOT>  cek token dari Pibot Console Token
+/pagi       3 pesan bangun tidur variatif, lalu selesai
 Kirim FOTO soal  -> AI jawab (PR)
 /exit       hentikan bot (pemilik saja)
 """
@@ -278,6 +279,40 @@ def status_text():
     h = socket.gethostname()
     u = os.environ.get("USER") or os.environ.get("USERNAME", "-")
     return f"PIBOT STATUS\nHost     : {h}\nUser     : {u}\nMode     : Telegram\nAI       : openrouter/auto\nOwner    : {OWNER}"
+
+
+PAGI_POOL = [
+    "Selamat pagi! Matahari sudah naik, saatnya bangun.",
+    "Bangun bang! Kopi sudah menunggu, hari ini punya rencana besar.",
+    "Pukul tujuh. Jangan tunda lagi — mulai sekarang.",
+    "Selamat pagi. Tarik napas, buka jendela, biar cahaya masuk.",
+    "Bangun... eksperimen menunggu kamu hari ini.",
+    "Pagi! Kucing sudah menunggu sarapan, kamu juga harus bangun.",
+]
+
+
+def morning_messages():
+    res = openrouter([{"role": "system",
+                       "content": "Kamu adalah asisten pagi. Berikan TEPAT "
+                       "3 baris pesan bangun tidur Bahasa Indonesia yang "
+                       "variatif, singkat, dan berbeda satu sama lain. "
+                       "Tanpa nomor, tanpa tanda bintang."},
+                      {"role": "user", "content": "pesan pagi"}])
+    lines = [l.strip("- –—* ") for l in res.splitlines() if l.strip()]
+    if len(lines) >= 3:
+        return lines[:3]
+    import random
+    return random.sample(PAGI_POOL, 3)
+
+
+def morning_sequence(chat):
+    send(chat, "[ PAGI ] Menyiapkan tiga pesan bangun tidur...")
+    for i, msg in enumerate(morning_messages(), 1):
+        time.sleep(2)
+        send(chat, f"{i}/3  {msg}")
+    time.sleep(1)
+    send(chat, "[ SELESAI ] Selamat pagi. Semoga harimu menyenangkan.")
+    return True
 
 
 def handle(msg):
@@ -326,6 +361,8 @@ def handle(msg):
     elif low.startswith("/exit"):
         send(chat, "[ KELUAR ] Bot dihentikan.")
         return "stop"
+    elif low in ("/pagi", "/pagi ", "pagi"):
+        morning_sequence(chat)
     elif low.startswith("/photo"):
         photo = ROOT / "pibot_profile.png"
         ok = set_profile(chat)

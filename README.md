@@ -51,6 +51,7 @@ bot harus dipasang di server/cloud (bisa saya bantu nanti).
 | `/frog` | Info Frog Bisilium |
 | `/status` | Status perangkat |
 | `/photo` | Kirim foto profil PIBOT ke chat |
+| `/pagi` | 3 pesan bangun tidur variatif, lalu selesai |
 | **Kirim foto soal** | AI vision jawab PR |
 | `/exit` | Hentikan bot (pemilik saja) |
 
