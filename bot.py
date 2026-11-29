@@ -97,6 +97,40 @@ def api(method, params=None):
         return json.loads(r.read().decode("utf-8"))
 
 
+def api_upload(method, params, field, path):
+    """Kirim file ke Bot API (multipart), untuk setChatPhoto."""
+    boundary = "----PIBOTBoundary7d9"
+    body = []
+    for k, v in (params or {}).items():
+        body.append((f"--{boundary}\r\n"
+                     f'Content-Disposition: form-data; name="{k}"\r\n\r\n'
+                     f"{v}\r\n").encode())
+    body.append((f"--{boundary}\r\n"
+                 f'Content-Disposition: form-data; name="{field}"; '
+                 'filename="pibot.png"\r\n'
+                 'Content-Type: image/png\r\n\r\n').encode())
+    body.append(Path(path).read_bytes())
+    body.append(f"\r\n--{boundary}--\r\n".encode())
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{TOKEN}/{method}",
+        data=b"".join(body),
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def set_profile(chat):
+    photo = ROOT / "pibot_profile.png"
+    if not photo.exists():
+        return False
+    try:
+        return bool(api_upload("setChatPhoto", {"chat_id": chat},
+                               "photo", photo).get("ok"))
+    except Exception as exc:
+        out(f"[!] setChatPhoto gagal: {exc}")
+        return False
+
+
 def send(chat_id, text):
     # teks rapi, tanpa markdown supaya nggak error
     for i in range(0, len(text), 3900):
@@ -292,6 +326,20 @@ def handle(msg):
     elif low.startswith("/exit"):
         send(chat, "[ KELUAR ] Bot dihentikan.")
         return "stop"
+    elif low.startswith("/photo"):
+        photo = ROOT / "pibot_profile.png"
+        ok = set_profile(chat)
+        if ok:
+            send(chat, "[+] Foto profil dipasang.")
+        else:
+            try:
+                api_upload("sendPhoto", {"chat_id": chat,
+                                         "caption": "Foto profil PIBOT"},
+                           "photo", photo)
+                send(chat, "[!] Avatar asli perlu @BotFather -> /setuserpic. "
+                           "Ini fotonya sudah dikirim ke chat.")
+            except Exception as exc:
+                send(chat, f"[!] Gagal kirim foto: {exc}")
     elif low.startswith("/status"):
         send(chat, status_text())
     elif low.startswith("/ip "):
