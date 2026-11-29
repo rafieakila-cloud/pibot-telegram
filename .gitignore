@@ -1,0 +1,6 @@
+.tgkey
+bot.log
+bot.pid
+owner.json
+pibot_tokens.json
+__pycache__/

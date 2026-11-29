@@ -1,0 +1,2 @@
+# PIBOT Telegram hanya memakai library standar Python.
+# Tidak ada dependency yang perlu diinstall.

@@ -1,0 +1,14 @@
+services:
+  - type: worker
+    name: pibot-telegram
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    envVars:
+      - key: TELEGRAM_TOKEN
+        sync: false
+      - key: OWNER_ID
+        sync: false
+      - key: OPENROUTER_KEY
+        sync: false
