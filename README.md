@@ -50,6 +50,7 @@ bot harus dipasang di server/cloud (bisa saya bantu nanti).
 | `/passgen [n]` | Password acak |
 | `/frog` | Info Frog Bisilium |
 | `/status` | Status perangkat |
+| `/photo` | Kirim foto profil PIBOT ke chat |
 | **Kirim foto soal** | AI vision jawab PR |
 | `/exit` | Hentikan bot (pemilik saja) |
 
